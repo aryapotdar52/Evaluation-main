@@ -136,3 +136,18 @@ test('attachments: upload, share, and refuse a file a browser could run', async 
 test('a socket without a valid token is refused', async () => {
 	await assert.rejects(t.socketFor('not-a-token'));
 });
+
+test('going offline tells the partner when the person was last seen', async () => {
+	const [dan, eve] = [await t.register('Dan'), await t.register('Eve')];
+	await t.api('POST', '/chats', { token: dan.token, body: { userId: eve.user._id } });
+	const danSocket = await t.socketFor(dan.token);
+	const cameOnline = t.waitFor(danSocket, 'isOnline');
+	const eveSocket = await t.socketFor(eve.token);
+	await cameOnline;
+	const wentOffline = t.waitFor(danSocket, 'isOnline');
+	eveSocket.close();
+	const event = await wentOffline;
+	assert.equal(event.online, false);
+	const { chats } = (await t.api('GET', '/chats', { token: dan.token })).body;
+	assert.equal(chats[0].partner.lastSeenAt, event.lastSeenAt);
+});

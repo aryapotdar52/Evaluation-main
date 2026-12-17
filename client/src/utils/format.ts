@@ -27,6 +27,13 @@ export const formatDayLabel = (date: string | Date) => {
 	return d.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
 };
 
+export const formatLastSeen = (date: string | Date) => {
+	const clock = formatClock(date);
+	const day = formatListTime(date);
+	if (day === clock) return `last seen today at ${clock}`;
+	return `last seen ${day === 'Yesterday' ? 'yesterday' : day} at ${clock}`;
+};
+
 export const formatBytes = (bytes = 0) => (bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${(bytes / 1024).toFixed(0)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
 
 export const initials = (name = '') =>
